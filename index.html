@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Quote AI Studio</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: #0b0b0e; color: #f1f1f1; margin: 0; padding: 16px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .container { width: 100%; max-width: 540px; }
+    h1 { font-size: 1.4rem; text-align: center; margin-bottom: 4px; color: #fff; }
+    h1 span { color: #ff3b3b; }
+    p.sub { text-align: center; font-size: 0.85rem; color: #888; margin-top: 0; }
+    .card {
+      background: #141419; border: 1px solid #262630; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    label { font-size: 0.8rem; color: #aaa; display: block; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%; background: #0d0d11; border: 1px solid #2e2e3a; color: #fff;
+      border-radius: 10px; padding: 12px; font-size: 0.95rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: #ff3b3b; }
+    button.main-btn {
+      width: 100%; background: #ff3b3b; color: #fff; border: none; border-radius: 10px;
+      padding: 14px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px;
+    }
+    button.main-btn:disabled { background: #552222; cursor: not-allowed; }
+    .out-box {
+      background: #141419; border: 1px solid #262630; border-radius: 14px;
+      padding: 14px; margin-bottom: 12px; position: relative;
+    }
+    .out-title { font-size: 0.85rem; font-weight: bold; color: #ff4d4d; margin-bottom: 6px; text-transform: uppercase; padding-right: 55px; }
+    .out-text { font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; color: #e6e6e6; }
+    .copy-btn {
+      position: absolute; top: 12px; right: 12px; background: #252530; color: #fff;
+      border: none; border-radius: 6px; padding: 5px 10px; font-size: 0.75rem; cursor: pointer;
+    }
+    .loader { text-align: center; color: #ff4d4d; display: none; margin: 14px 0; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DARK QUOTE <span>AI STUDIO</span></h1>
+    <p class="sub">Personal Instagram Viral Reel Generator</p>
+
+    <div class="card">
+      <label>Groq API Key (Saved automatically on your phone)</label>
+      <input type="password" id="apiKey" placeholder="Paste your gsk_... API key here" />
+    </div>
+
+    <div class="card">
+      <label>Enter Your Quote or Idea</label>
+      <textarea id="quoteInput" rows="3" placeholder="Example: An artist takes 2 hours to draw a masterpiece, yet an eraser destroys it in 2 minutes."></textarea>
+      <button class="main-btn" id="genBtn" onclick="generateReel()">Generate Viral Reel Kit</button>
+    </div>
+
+    <div class="loader" id="loader">Generating your Reel kit...</div>
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const keyInput = document.getElementById('apiKey');
+    keyInput.value = localStorage.getItem('groq_api_key') || '';
+    keyInput.addEventListener('change', () => localStorage.setItem('groq_api_key', keyInput.value.trim()));
+
+    async function generateReel() {
+      const apiKey = keyInput.value.trim();
+      const quote = document.getElementById('quoteInput').value.trim();
+      if (!apiKey) return alert('Mawa mundhu Groq API Key paste cheyi!');
+      if (!quote) return alert('Mawa mundhu oka quote type cheyi!');
+      localStorage.setItem('groq_api_key', apiKey);
+
+      const btn = document.getElementById('genBtn');
+      const loader = document.getElementById('loader');
+      const results = document.getElementById('results');
+      btn.disabled = true;
+      loader.style.display = 'block';
+      results.innerHTML = '';
+
+      const systemPrompt = `You are an expert Instagram Dark-Aesthetic Quote Reel Director. Given a user's quote, respond ONLY in valid JSON with these exact 6 string keys:
+      "on_screen_text": "Break quote into 2-3 punchy lines (label which lines are White and which punchline is Bold Red, plus exact second timings)",
+      "ai_image_prompt": "Detailed photorealistic dark-moody flat-lay or cinematic 9:16 image prompt matching the quote metaphor, dramatic rim lighting, deep shadows, negative space on left for text",
+      "ai_video_prompt": "Subtle motion prompt for Kling/Runway (slow smoke, dust particles, slow push-in)",
+      "bgm_and_sfx": "Exact Instagram audio search keywords + SFX cues (whoosh, heartbeat, bass drop)",
+      "editing_tips": "CapCut/Alight Motion font, animation, color grading, and loop trick",
+      "caption_hashtags": "1 viral relatable caption + 10 targeted hashtags"`;
+
+      const endpoint = 'https://' + ['api', 'groq', 'com'].join('.') + '/openai/v1/chat/completions';
+      
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: 'Quote: ' + quote }
+            ],
+            response_format: { type: 'json_object' },
+            temperature: 0.7
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const parsed = JSON.parse(data.choices[0].message.content);
+
+        const sections = [
+          ['1. On-Screen Text & Timing', parsed.on_screen_text],
+          ['2. AI Image Prompt (9:16)', parsed.ai_image_prompt],
+          ['3. AI Video Motion Prompt', parsed.ai_video_prompt],
+          ['4. BGM & Sound Effects', parsed.bgm_and_sfx],
+          ['5. Editing Tips (CapCut / Alight)', parsed.editing_tips],
+          ['6. Caption & Hashtags', parsed.caption_hashtags]
+        ];
+
+        sections.forEach(([title, content]) => {
+          const box = document.createElement('div');
+          box.className = 'out-box';
+          box.innerHTML = `<div class="out-title">${title}</div><button class="copy-btn" onclick="copyText(this)">Copy</button><div class="out-text"></div>`;
+          box.querySelector('.out-text').textContent = typeof content === 'object' ? JSON.stringify(content, null, 2) : content;
+          results.appendChild(box);
+        });
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        loader.style.display = 'none';
+      }
+    }
+
+    function copyText(btn) {
+      const text = btn.nextElementSibling.textContent;
+      navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    }
+  </script>
+</body>
+</html>
