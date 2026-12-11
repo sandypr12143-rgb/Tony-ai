@@ -1,14 +1,38 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tony AI Studio</title>
-  <link rel="manifest" href="manifest.json" />
+  <link id="manifestLink" rel="manifest" />
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
-    }
+    (function() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ff3b3b';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 280px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('T', 256, 275);
+      const pngUrl = c.toDataURL('image/png');
+      const manifest = {
+        name: 'Tony AI Studio',
+        short_name: 'Tony AI',
+        start_url: location.pathname,
+        scope: location.pathname,
+        display: 'standalone',
+        background_color: '#0b0b0e',
+        theme_color: '#ff3b3b',
+        icons: [{ src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('manifestLink').href = URL.createObjectURL(blob);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    })();
   </script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
@@ -105,7 +129,7 @@
             'Authorization': 'Bearer ' + apiKey
           },
           body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
+            model: 'openai/gpt-oss-120b',
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: 'Quote: ' + quote }
