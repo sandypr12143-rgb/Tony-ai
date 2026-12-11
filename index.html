@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dark Quote AI Studio</title>
+  <title>Tony AI Studio</title>
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
     body {
@@ -44,7 +50,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>DARK QUOTE <span>AI STUDIO</span></h1>
+    <h1>TONY <span>AI STUDIO</span></h1>
     <p class="sub">Personal Instagram Viral Reel Generator</p>
 
     <div class="card">
@@ -90,7 +96,7 @@
       "caption_hashtags": "1 viral relatable caption + 10 targeted hashtags"`;
 
       const endpoint = 'https://' + ['api', 'groq', 'com'].join('.') + '/openai/v1/chat/completions';
-      
+
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
